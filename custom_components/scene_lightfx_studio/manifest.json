@@ -1,0 +1,21 @@
+{
+  "domain": "scene_lightfx_studio",
+  "name": "Scene LightFX Studio",
+  "after_dependencies": [
+    "http",
+    "mqtt"
+  ],
+  "categories": [
+    "lighting"
+  ],
+  "codeowners": [
+    "@ScottMorris"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/ScottMorris/scene-lightfx-studio",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/ScottMorris/scene-lightfx-studio/issues",
+  "requirements": [],
+  "version": "3.13.1"
+}

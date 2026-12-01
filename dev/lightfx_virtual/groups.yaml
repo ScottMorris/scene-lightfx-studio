@@ -1,0 +1,34 @@
+# Add these entries under `light:` in the local Home Assistant configuration.
+- platform: group
+  name: Virtual chandelier
+  unique_id: lightfx_virtual_group_chandelier
+  entities:
+    - light.virtual_chandelier_upper_1
+    - light.virtual_chandelier_upper_2
+    - light.virtual_chandelier_upper_3
+    - light.virtual_chandelier_upper_4
+    - light.virtual_chandelier_upper_5
+    - light.virtual_chandelier_lower_1
+    - light.virtual_chandelier_lower_2
+    - light.virtual_chandelier_lower_3
+- platform: group
+  name: Virtual pendants
+  unique_id: lightfx_virtual_group_pendants
+  entities:
+    - light.virtual_pendant_1
+    - light.virtual_pendant_2
+    - light.virtual_pendant_3
+- platform: group
+  name: Virtual wall wash
+  unique_id: lightfx_virtual_group_wall_wash
+  entities:
+    - light.virtual_wall_wash_1
+    - light.virtual_wall_wash_2
+    - light.virtual_wall_wash_3
+    - light.virtual_wall_wash_4
+- platform: group
+  name: Virtual table lamps
+  unique_id: lightfx_virtual_group_table_lamps
+  entities:
+    - light.virtual_table_lamp_left
+    - light.virtual_table_lamp_right

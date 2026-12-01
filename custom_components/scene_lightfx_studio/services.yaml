@@ -1,0 +1,1104 @@
+# Modified by andrejem (2026): fields for per-light timing, saved scenes, exclude, keep_groups and optional.
+apply_preset:
+  name: "Apply preset"
+  description: Apply a scene preset to specified light entities
+  fields:
+    preset_id:
+      name: "Preset"
+      description: "The preset ID to use"
+      example: "Rest"
+      required: true
+      selector:
+        text: null
+    targets:
+      name: "Targets"
+      description: "What to apply the preset to"
+      required: true
+      selector:
+        target:
+          entity:
+            domain:
+              - light
+              - group
+    brightness:
+      name: "Brightness"
+      description: "Override the presets brightness"
+      example: 150
+      selector:
+        number:
+          min: 0
+          max: 255
+    transition:
+      name: "Transition"
+      description: "Transition duration between states"
+      example: 1
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: seconds
+    shuffle:
+      name: "Shuffle"
+      description: "Shuffle the colors before applying"
+      example: true
+      selector:
+        boolean:
+    smart_shuffle:
+      name: "Smart shuffle"
+      description: "Ensure smooth color transitions when shuffling"
+      example: true
+      selector:
+        boolean:
+    exclude:
+      name: "Exclude"
+      description: "Optional. Lights to leave out, e.g. when targeting a whole area. Excluding a group also excludes its members."
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    keep_groups:
+      name: "Keep groups"
+      description: "Optional. Light groups that are controlled as one light (all members get the same color) instead of light by light."
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    optional:
+      name: "Optional lights"
+      description: "Optional. Lights that take part only if they are on when the scene starts. If one is turned on later while the scene is active, it joins the scene."
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    light_brightness:
+      name: "Brightness per light"
+      description: "Optional. Brightness in percent (0-100) for single lights, e.g. light.led_strip: 20. Overrides the scene brightness for these lights; 0 turns the light off when the scene starts. A value for a group also applies to its lights."
+      example: '{"light.living_room_strip": 20}'
+      selector:
+        object:
+    light_effects:
+      name: "Effect per light"
+      description: "Optional. An effect of the light itself (from its effect list, e.g. Nanoleaf, Govee, WLED) per light, e.g. light.shapes: Northern Lights. The effect replaces the colors and brightness of the preset for this light."
+      example: '{"light.nanoleaf_shapes": "Northern Lights"}'
+      selector:
+        object:
+    gradient:
+      name: "Gradient lamps"
+      description: "Optional, default true. Gradient lamps (e.g. Hue Signe or Play gradient in Zigbee2MQTT) show all colors of the preset as a gradient. false: one color like any other lamp."
+      selector:
+        boolean:
+    saturation:
+      name: "Color intensity"
+      description: "Optional, -100 to 100, default 0. Positive values make the colors of the preset more vivid, negative values paler (towards white). The hue stays."
+      selector:
+        number:
+          min: -100
+          max: 100
+          step: 5
+          unit_of_measurement: "%"
+          mode: slider
+    brighten_deep:
+      name: "Brighten deep colors"
+      description: "Optional, default false. Lights in colors that give little light (deep red, blue, violet) get more brightness, up to 100 %. The color stays."
+      selector:
+        boolean:
+    lighten_deep:
+      name: "Lighten deep colors"
+      description: "Optional, 0 to 100, default 0. Mixes white into colors that give little light, so the room stays bright; bright colors are not changed. With brighten_deep only what the brightness could not make up."
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 5
+          unit_of_measurement: "%"
+          mode: slider
+
+get_dynamic_scenes:
+  name: "Get dynamic scenes"
+  description: Get all currently active dynamic scenes
+
+start_dynamic_scene:
+  name: "Start dynamic scene"
+  description: Start a loop that periodically applies a shuffled scene preset
+  fields:
+    preset_id:
+      name: "Preset"
+      description: "The preset ID to use"
+      example: "Rest"
+      required: true
+      selector:
+        text: null
+    targets:
+      name: "Targets"
+      description: "What to apply the preset to"
+      required: true
+      selector:
+        target:
+          entity:
+            domain:
+              - light
+              - group
+    brightness:
+      name: "Brightness"
+      description: "Override the presets brightness"
+      example: 150
+      selector:
+        number:
+          min: 0
+          max: 255
+    transition:
+      name: "Transition"
+      description: "Transition duration between states"
+      example: 1
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: seconds
+    interval:
+      name: "Interval"
+      description: "Time between color changes"
+      example: 60
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: seconds
+    interval_min:
+      name: "Interval min (per light)"
+      description: "Optional. Enables per-light timing: each light waits a random time between min and max before its next color change"
+      example: 20
+      selector:
+        number:
+          min: 1
+          max: 600
+          unit_of_measurement: seconds
+    interval_max:
+      name: "Interval max (per light)"
+      description: "Optional. Upper bound of the random per-light interval"
+      example: 60
+      selector:
+        number:
+          min: 1
+          max: 600
+          unit_of_measurement: seconds
+    transition_min:
+      name: "Transition min (per light)"
+      description: "Optional. Enables per-light timing: each color change uses a random transition between min and max"
+      example: 5
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: seconds
+    transition_max:
+      name: "Transition max (per light)"
+      description: "Optional. Upper bound of the random per-light transition"
+      example: 15
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: seconds
+    exclude:
+      name: "Exclude"
+      description: "Optional. Lights to leave out, e.g. when targeting a whole area. Excluding a group also excludes its members."
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    keep_groups:
+      name: "Keep groups"
+      description: "Optional. Light groups that are controlled as one light (all members get the same color) instead of light by light."
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    optional:
+      name: "Optional lights"
+      description: "Optional. Lights that take part only if they are on when the scene starts. If one is turned on later while the scene is active, it joins the scene."
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    light_brightness:
+      name: "Brightness per light"
+      description: "Optional. Brightness in percent (0-100) for single lights, e.g. light.led_strip: 20. Overrides the scene brightness for these lights; 0 turns the light off when the scene starts. A value for a group also applies to its lights."
+      example: '{"light.living_room_strip": 20}'
+      selector:
+        object:
+    light_effects:
+      name: "Effect per light"
+      description: "Optional. An effect of the light itself (from its effect list, e.g. Nanoleaf, Govee, WLED) per light, e.g. light.shapes: Northern Lights. The effect replaces the colors and brightness of the preset for this light."
+      example: '{"light.nanoleaf_shapes": "Northern Lights"}'
+      selector:
+        object:
+    gradient:
+      name: "Gradient lamps"
+      description: "Optional, default true. Gradient lamps (e.g. Hue Signe or Play gradient in Zigbee2MQTT) show all colors of the preset as a gradient. false: one color like any other lamp."
+      selector:
+        boolean:
+    saturation:
+      name: "Color intensity"
+      description: "Optional, -100 to 100, default 0. Positive values make the colors of the preset more vivid, negative values paler (towards white). The hue stays."
+      selector:
+        number:
+          min: -100
+          max: 100
+          step: 5
+          unit_of_measurement: "%"
+          mode: slider
+    brighten_deep:
+      name: "Brighten deep colors"
+      description: "Optional, default false. Lights in colors that give little light (deep red, blue, violet) get more brightness, up to 100 %. The color stays."
+      selector:
+        boolean:
+    lighten_deep:
+      name: "Lighten deep colors"
+      description: "Optional, 0 to 100, default 0. Mixes white into colors that give little light, so the room stays bright; bright colors are not changed. With brighten_deep only what the brightness could not make up."
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 5
+          unit_of_measurement: "%"
+          mode: slider
+
+stop_dynamic_scene:
+  name: "Stop dynamic scene"
+  description: Stop a dynamic scene by ID. A music scene on its lights ends too
+  fields:
+    id:
+      name: ID
+      description: "The UUID of the dynamic scene to stop"
+      required: true
+      example: "d1db9696-e8ef-41b7-ba71-af696ee89b28"
+      selector:
+        text: null
+
+stop_dynamic_scenes_for_targets:
+  name: "Stop dynamic scenes for targets"
+  description: Stops all dynamic scenes and music scenes that include any of the specified targets
+  fields:
+    targets:
+      name: "Targets"
+      description: "Targets to stop all dynamic scenes for"
+      required: true
+      selector:
+        target:
+          entity:
+            domain:
+              - light
+              - group
+
+stop_all_dynamic_scenes:
+  name: "Stop all dynamic scenes"
+  description: Stops all currently running dynamic scenes and music scenes
+
+save_scene:
+  name: "Save scene"
+  description: Save a preset together with targets and settings as a reusable scene. Creates a scene entity.
+  fields:
+    id:
+      name: ID
+      description: "Optional. ID of an existing saved scene to overwrite"
+      selector:
+        text: null
+    name:
+      name: Name
+      description: "Name of the saved scene"
+      required: true
+      example: "Living room evening"
+      selector:
+        text: null
+    preset_id:
+      name: "Preset"
+      description: "The preset ID to use"
+      required: true
+      selector:
+        text: null
+    targets:
+      name: "Targets"
+      description: "Lights to apply the preset to"
+      required: true
+      selector:
+        target:
+          entity:
+            domain:
+              - light
+              - group
+    dynamic:
+      name: "Dynamic"
+      description: "Start a dynamic scene instead of applying the preset once"
+      selector:
+        boolean:
+    brightness:
+      name: "Brightness"
+      selector:
+        number:
+          min: 0
+          max: 255
+    transition:
+      name: "Transition"
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: seconds
+    shuffle:
+      name: "Shuffle"
+      selector:
+        boolean:
+    smart_shuffle:
+      name: "Smart shuffle"
+      selector:
+        boolean:
+    interval:
+      name: "Interval"
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: seconds
+    interval_min:
+      name: "Interval min (per light)"
+      selector:
+        number:
+          min: 1
+          max: 600
+          unit_of_measurement: seconds
+    interval_max:
+      name: "Interval max (per light)"
+      selector:
+        number:
+          min: 1
+          max: 600
+          unit_of_measurement: seconds
+    transition_min:
+      name: "Transition min (per light)"
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: seconds
+    transition_max:
+      name: "Transition max (per light)"
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: seconds
+    exclude:
+      name: "Exclude"
+      description: "Optional. Lights to leave out, e.g. when targeting a whole area. Excluding a group also excludes its members."
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    keep_groups:
+      name: "Keep groups"
+      description: "Optional. Light groups that are controlled as one light (all members get the same color) instead of light by light."
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    optional:
+      name: "Optional lights"
+      description: "Optional. Lights that take part only if they are on when the scene starts. If one is turned on later while the scene is active, it joins the scene."
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    light_brightness:
+      name: "Brightness per light"
+      description: "Optional. Brightness in percent (0-100) for single lights, e.g. light.led_strip: 20. Overrides the scene brightness for these lights; 0 turns the light off when the scene starts. A value for a group also applies to its lights."
+      example: '{"light.living_room_strip": 20}'
+      selector:
+        object:
+    skip_cycle:
+      name: "Skip when stepping through"
+      description: "Optional. Leave this scene out when step_room_scene steps through the scenes of its room (e.g. a scene only for motion light)."
+      selector:
+        boolean:
+    light_effects:
+      name: "Effect per light"
+      description: "Optional. An effect of the light itself (from its effect list, e.g. Nanoleaf, Govee, WLED) per light, e.g. light.shapes: Northern Lights. The effect replaces the colors and brightness of the preset for this light."
+      example: '{"light.nanoleaf_shapes": "Northern Lights"}'
+      selector:
+        object:
+    gradient:
+      name: "Gradient lamps"
+      description: "Optional, default true. Gradient lamps (e.g. Hue Signe or Play gradient in Zigbee2MQTT) show all colors of the preset as a gradient. false: one color like any other lamp."
+      selector:
+        boolean:
+    saturation:
+      name: "Color intensity"
+      description: "Optional, -100 to 100, default 0. Positive values make the colors of the preset more vivid, negative values paler (towards white). The hue stays."
+      selector:
+        number:
+          min: -100
+          max: 100
+          step: 5
+          unit_of_measurement: "%"
+          mode: slider
+    brighten_deep:
+      name: "Brighten deep colors"
+      description: "Optional, default false. Lights in colors that give little light (deep red, blue, violet) get more brightness, up to 100 %. The color stays."
+      selector:
+        boolean:
+    lighten_deep:
+      name: "Lighten deep colors"
+      description: "Optional, 0 to 100, default 0. Mixes white into colors that give little light, so the room stays bright; bright colors are not changed. With brighten_deep only what the brightness could not make up."
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 5
+          unit_of_measurement: "%"
+          mode: slider
+    lightfx:
+      name: "LightFX effect"
+      description: "Optional effect configuration with effect, color, brightness, speed, and layout_id."
+      example: '{"effect": "candle", "color": [255, 157, 50], "brightness": 70, "speed": 35}'
+      selector:
+        object:
+    music:
+      name: "Music scene"
+      description: "Optional. Makes this a music scene: the colors come from the album cover of the media player (media_player: an entity, or \"any\" for whichever speaker is playing), the preset is used until a cover is known. auto_start: never (only when selected), follow (when music starts while a music scene is active in another room) or always. By default it starts by itself only if no light of the scene is on; when_on: true starts it anyway. resume: true continues the scene when its lights were turned off and come back on within 30 minutes while the music plays (default false: lights off ends it). focus: which colors of the cover count, 100 the most vivid ones (default), 0 the largest areas. roles: lights that show only the main color (main) or only the accent colors (accent) of the cover, by entity ID; lights without a role get all colors."
+      example: '{"media_player": "media_player.living_room", "auto_start": "follow", "when_on": false, "resume": false}'
+      selector:
+        object:
+    daytime:
+      name: "Time of day scene"
+      description: "Optional. Only for the preset Time of day: the scene starts another saved scene depending on the time of day. day, dusk, night: the ID of a saved scene for each (a missing one uses the time before it). follow: true changes the scene by itself when the next time of day begins while the lights are on (default false)."
+      example: '{"day": "id of a saved scene", "night": "id of a saved scene", "follow": false}'
+      selector:
+        object:
+
+delete_saved_scene:
+  name: "Delete saved scene"
+  description: Delete a saved scene and its scene entity
+  fields:
+    id:
+      name: ID
+      description: "ID of the saved scene"
+      required: true
+      selector:
+        text: null
+
+activate_saved_scene:
+  name: "Activate saved scene"
+  description: Activate a saved scene (same as turning on its scene entity)
+  fields:
+    id:
+      name: ID
+      description: "ID of the saved scene"
+      required: true
+      selector:
+        text: null
+    dynamic:
+      name: "Dynamic"
+      description: "Optional. Override the saved mode: off applies a dynamic scene once (static), on starts a static scene as dynamic scene"
+      selector:
+        boolean:
+    targets:
+      name: "Targets"
+      description: "Optional. Apply the saved scene to these lights instead of its own targets (exclude, keep_groups and optional are ignored then). The lights leave running dynamic scenes, the rest of those scenes keeps going."
+      selector:
+        target:
+          entity:
+            domain: light
+
+step_room_scene:
+  name: "Step room scene"
+  description: "Go to the next or previous saved scene of a room, in the order of the panel (Arrange). Scenes set to skip, time of day scenes and music scenes are left out. If the room is off, the first (or last) scene starts."
+  fields:
+    area_id:
+      name: "Area"
+      description: "The room"
+      required: true
+      selector:
+        area: null
+    direction:
+      name: "Direction"
+      description: "Optional. next (default) or previous"
+      default: next
+      selector:
+        select:
+          options:
+            - next
+            - previous
+    targets:
+      name: "Targets"
+      description: "Optional. Step only these lights through the scenes of the room (lamp mode); the rest of the room keeps its scene."
+      selector:
+        target:
+          entity:
+            domain: light
+    from_scene:
+      name: "From scene"
+      description: "Optional. ID of a saved scene to step from instead of the one remembered (a time of day scene: the scene it started)."
+      selector:
+        text: null
+
+step_time_of_day_scene:
+  name: "Step time of day scene"
+  description: "Go to the next or previous scene of a running time of day scene, in the order of the day. If it is not running, its scene of the current time of day starts."
+  fields:
+    id:
+      name: ID
+      description: "ID of the time of day scene"
+      required: true
+      selector:
+        text: null
+    direction:
+      name: "Direction"
+      description: "Optional. next (default) or previous"
+      default: next
+      selector:
+        select:
+          options:
+            - next
+            - previous
+    targets:
+      name: "Targets"
+      description: "Optional. The same lights as when the scene was started for one lamp only (lamp mode)."
+      selector:
+        target:
+          entity:
+            domain: light
+
+import_scene_presets:
+  name: Import from Scene Presets
+  description: >-
+    Brings saved scenes, own presets and replaced pictures over from the Scene Presets integration.
+    Scenes that were imported before are skipped.
+  fields:
+    take_over_entities:
+      name: Take over scene entities
+      description: >-
+        Keep entity ID, name, area and labels of the scene entities, so dashboards and automations keep
+        working. Scene Presets is disabled for that (not removed).
+      default: true
+      selector:
+        boolean:
+    overwrite:
+      name: Overwrite
+      description: Import scenes and files again even if they exist already.
+      default: false
+      selector:
+        boolean:
+
+create_layout:
+  name: Create Layout
+  description: Create a new light layout (room arrangement).
+  fields:
+    name:
+      name: Layout Name
+      description: Unique name for this layout (e.g. "Living Room").
+      required: true
+      example: "Living Room"
+      selector:
+        text:
+    icon:
+      name: Icon
+      description: Optional MDI icon for the layout.
+      required: false
+      example: "mdi:sofa"
+      selector:
+        icon:
+
+remove_layout:
+  name: Remove Layout
+  description: Delete a light layout and its configuration.
+  fields:
+    layout_id:
+      name: Layout ID
+      description: The layout ID to remove.
+      required: true
+      example: "living_room"
+      selector:
+        text:
+
+add_light:
+  name: Add Light to Layout
+  description: Add a light to a layout at a specific position.
+  fields:
+    layout_id:
+      name: Layout ID
+      description: The layout to add the light to.
+      required: true
+      example: "living_room"
+      selector:
+        text:
+    entity_id:
+      name: Light Entity
+      description: The light entity to add.
+      required: true
+      selector:
+        entity:
+          domain: light
+          multiple: false
+    x:
+      name: X Position
+      description: Horizontal position in the virtual grid (0-100).
+      required: true
+      example: 50
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          mode: slider
+    y:
+      name: Y Position
+      description: Vertical position in the virtual grid (0-100).
+      required: true
+      example: 50
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          mode: slider
+    z:
+      name: Z Depth
+      description: Optional depth position in the virtual grid (0=front, 100=back).
+      required: false
+      default: 0
+      example: 10
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          mode: slider
+    zone:
+      name: Zone
+      description: Optional zone grouping (e.g. "ceiling", "wall", "accent").
+      required: false
+      example: "ceiling"
+      selector:
+        select:
+          options:
+            - "ceiling"
+            - "wall"
+            - "accent"
+            - "floor"
+            - "other"
+
+remove_light:
+  name: Remove Light from Layout
+  description: Remove a light from a layout.
+  fields:
+    layout_id:
+      name: Layout ID
+      description: The layout containing the light.
+      required: true
+      example: "living_room"
+      selector:
+        text:
+    entity_id:
+      name: Light Entity
+      description: The light entity to remove.
+      required: true
+      selector:
+        entity:
+          domain: light
+
+start_effect:
+  name: Start Effect
+  description: Run a light effect on a layout.
+  fields:
+    layout_id:
+      name: Layout ID
+      description: The layout to run the effect on.
+      required: true
+      example: "living_room"
+      selector:
+        text:
+    effect:
+      name: Effect
+      description: The effect to run.
+      required: false
+      default: "rainbow"
+      selector:
+        select:
+          options:
+            - "rainbow"
+            - "chase"
+            - "breathe"
+            - "strobe"
+            - "theater_chase"
+            - "fire"
+            - "candle"
+            - "color_cycle"
+            - "sparkle"
+            - "wave"
+            - "twinkle"
+    color:
+      name: Color
+      description: Primary color for effects that use one (hex or RGB list).
+      required: false
+      example: "#FF0000"
+      selector:
+        color_rgb:
+    color2:
+      name: Secondary Color
+      description: Secondary color for two-color effects (hex or RGB list).
+      required: false
+      example: "#0000FF"
+      selector:
+        color_rgb:
+    brightness:
+      name: Brightness
+      description: Brightness percentage (0-100).
+      required: false
+      default: 50
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          mode: slider
+    speed:
+      name: Speed
+      description: Effect speed (1=slow, 100=fast).
+      required: false
+      default: 50
+      selector:
+        number:
+          min: 1
+          max: 100
+          step: 1
+          mode: slider
+    transition:
+      name: Transition
+      description: Transition time between states in seconds.
+      required: false
+      default: 0.5
+      selector:
+        number:
+          min: 0.1
+          max: 5.0
+          step: 0.1
+    direction:
+      name: Direction
+      description: Effect direction — forward (default), reverse, or bounce.
+      required: false
+      default: "forward"
+      selector:
+        select:
+          options:
+            - "forward"
+            - "reverse"
+            - "bounce"
+    audio_entity_id:
+      name: Audio Entity
+      description: Media player entity for audio-reactive brightness modulation.
+      required: false
+      selector:
+        entity:
+          domain: media_player
+    effect_per_zone:
+      name: Zone Effects
+      description: Map zone -> effect for per-zone dispatch.
+      required: false
+      advanced: true
+
+preview_effect:
+  name: Preview Effect
+  description: Compute a single frame of an effect without starting the full loop.
+  fields:
+    layout_id:
+      name: Layout ID
+      description: The layout to preview.
+      required: true
+      example: "living_room"
+      selector:
+        text:
+    effect:
+      name: Effect
+      description: The effect to preview.
+      required: false
+      default: "rainbow"
+      selector:
+        select:
+          options:
+            - "rainbow"
+            - "chase"
+            - "breathe"
+            - "strobe"
+            - "theater_chase"
+            - "fire"
+            - "candle"
+            - "color_cycle"
+            - "sparkle"
+            - "wave"
+            - "twinkle"
+    params:
+      name: Parameters
+      description: Optional effect parameters (color, brightness, speed, direction, etc.).
+      required: false
+      advanced: true
+
+stop_effect:
+  name: Stop Effect
+  description: Stop a running effect on a layout.
+  fields:
+    layout_id:
+      name: Layout ID
+      description: The layout to stop the effect on.
+      required: true
+      example: "living_room"
+      selector:
+        text:
+    restore_previous:
+      name: Restore Previous State
+      description: Restore lights to their state before the effect started.
+      required: false
+      default: true
+      selector:
+        boolean:
+
+
+# ── Profile services ─────────────────────────────────────────────────
+create_profile:
+  name: Create Profile
+  description: Create a named effect profile (preset configuration).
+  fields:
+    name:
+      name: Profile Name
+      description: Unique name for this profile.
+      required: true
+      example: "Party Mode"
+      selector:
+        text:
+    config:
+      name: Profile Config
+      description: Effect configuration (effect, colors, brightness, speed, etc.)
+      required: false
+      advanced: true
+
+delete_profile:
+  name: Delete Profile
+  description: Delete an effect profile.
+  fields:
+    profile_id:
+      name: Profile ID
+      description: The profile ID to delete.
+      required: true
+      selector:
+        text:
+
+list_profiles:
+  name: List Profiles
+  description: List all saved effect profiles.
+  fields: {}
+
+# ── Group services ───────────────────────────────────────────────────
+create_group:
+  name: Create Layout Group
+  description: Group multiple layouts together for synchronized effects.
+  fields:
+    group_id:
+      name: Group ID
+      description: Unique group identifier.
+      required: true
+      example: "downstairs"
+      selector:
+        text:
+    layout_ids:
+      name: Layout IDs
+      description: List of layout IDs to include in the group.
+      required: true
+      selector:
+        text:
+          multiple: true
+
+delete_group:
+  name: Delete Layout Group
+  description: Delete a layout group.
+  fields:
+    group_id:
+      name: Group ID
+      description: The group ID to delete.
+      required: true
+      selector:
+        text:
+
+list_groups:
+  name: List Groups
+  description: List all layout groups.
+  fields: {}
+
+# ── Sequence service ──────────────────────────────────────────────────
+start_sequence:
+  name: Start Effect Sequence
+  description: Run a timed sequence of effects on a layout.
+  fields:
+    layout_id:
+      name: Layout ID
+      description: The layout to run the sequence on.
+      required: true
+      example: "living_room"
+      selector:
+        text:
+    effect:
+      name: Base Effect
+      description: Default effect context for the sequence.
+      required: false
+      default: "rainbow"
+      selector:
+        select:
+          options:
+            - "rainbow"
+            - "chase"
+            - "breathe"
+            - "strobe"
+            - "theater_chase"
+            - "fire"
+            - "candle"
+            - "color_cycle"
+            - "sparkle"
+            - "wave"
+            - "twinkle"
+    sequence:
+      name: Sequence Steps
+      description: List of effect steps with duration.
+      required: true
+      example: '[{"effect": "breathe", "duration_seconds": 10}, {"effect": "rainbow", "duration_seconds": 20}]'
+    brightness:
+      name: Brightness
+      description: Global brightness for the sequence.
+      required: false
+      default: 50
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          mode: slider
+
+# ── Layout group service ──────────────────────────────────────────────
+start_layout_group:
+  name: Start Effect on Layout Group
+  description: Start the same effect synchronously on all layouts in a group.
+  fields:
+    group_id:
+      name: Group ID
+      description: The layout group to run the effect on.
+      required: true
+      example: "downstairs"
+      selector:
+        text:
+    effect:
+      name: Effect
+      description: The effect to run on all layouts.
+      required: false
+      default: "rainbow"
+      selector:
+        select:
+          options:
+            - "rainbow"
+            - "chase"
+            - "breathe"
+            - "strobe"
+            - "theater_chase"
+            - "fire"
+            - "candle"
+            - "color_cycle"
+            - "sparkle"
+            - "wave"
+            - "twinkle"
+    color:
+      name: Color
+      description: Primary color for effects.
+      required: false
+      selector:
+        color_rgb:
+    color2:
+      name: Secondary Color
+      description: Secondary color for two-color effects.
+      required: false
+      selector:
+        color_rgb:
+    brightness:
+      name: Brightness
+      description: Brightness percentage (0-100).
+      required: false
+      default: 50
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          mode: slider
+    speed:
+      name: Speed
+      description: Effect speed (1=slow, 100=fast).
+      required: false
+      default: 50
+      selector:
+        number:
+          min: 1
+          max: 100
+          step: 1
+          mode: slider
+    transition:
+      name: Transition
+      description: Transition time between states.
+      required: false
+      default: 0.5
+      selector:
+        number:
+          min: 0.1
+          max: 5.0
+          step: 0.1
+    direction:
+      name: Direction
+      description: Effect direction.
+      required: false
+      default: "forward"
+      selector:
+        select:
+          options:
+            - "forward"
+            - "reverse"
+            - "bounce"
+
+
+# ── List / management services ────────────────────────────────────────────
+list_layouts:
+  name: List Layouts
+  description: Get all layouts and their current status.
+  fields: {}
+
+preview_lightfx_scene:
+  name: Preview LightFX scene
+  description: Start a temporary LightFX scene on the selected targets.
+  fields:
+    name:
+      name: Name
+      description: Name of the preview.
+      required: true
+      selector:
+        text:
+    preset_id:
+      name: Preset ID
+      description: Preset shown with the scene.
+      required: true
+      selector:
+        text:
+    targets:
+      name: Targets
+      description: Lights to preview.
+      required: true
+      selector:
+        object:
+    lightfx:
+      name: LightFX effect
+      description: Effect configuration.
+      required: true
+      selector:
+        object:
