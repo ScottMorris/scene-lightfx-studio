@@ -17,6 +17,16 @@ from typing import Any
 
 from .const import EVENT_EFFECT_STARTED, EVENT_EFFECT_STOPPED
 
+def _chase_position(tick: int, count: int, direction: str) -> int:
+    """Advance exactly one light per frame; the loop interval controls speed."""
+    if direction == "reverse":
+        return -tick % count
+    if direction == "bounce" and count > 1:
+        step = tick % (2 * (count - 1))
+        return step if step < count else 2 * (count - 1) - step
+    return tick % count
+
+
 def _hex_or_rgb(val, default):
     """Convert hex string or None to existing default."""
     if val is None:
@@ -278,8 +288,8 @@ class LightFXEngine:
         base = dict(ls.current_params)
         if params:
             base.update(params)
-        base.setdefault("color", (255, 0, 0))
-        base.setdefault("color2", (0, 0, 255))
+        base.setdefault("color", (255, 255, 255) if effect == "disco" else (255, 0, 0))
+        base.setdefault("color2", base["color"] if effect == "disco" else (0, 0, 255))
         base.setdefault("brightness", 128)
         base.setdefault("speed", 50)
         base.setdefault("transition", 0.5)
@@ -301,7 +311,8 @@ class LightFXEngine:
                      direction: str = "forward",
                      audio_entity_id: str | None = None,
                      effect_per_zone: dict | None = None,
-                     sequence: list[dict] | None = None) -> None:
+                     sequence: list[dict] | None = None,
+                     facets: int = 3) -> None:
         ls = self._get(layout_id)
         had_previous_snapshot = bool(ls.previous_states)
         self.stop_effect(layout_id, restore=False)
@@ -322,14 +333,15 @@ class LightFXEngine:
         ls._released_lights = set()
         ls.current_effect = effect
         ls.current_params = {
-            "color": color or ((255, 157, 50) if effect == "candle" else (255, 0, 0)),
-            "color2": color2 or (0, 0, 255),
+            "color": color or ((255, 255, 255) if effect == "disco" else (255, 157, 50) if effect == "candle" else (255, 0, 0)),
+            "color2": color2 or (color or (255, 255, 255) if effect == "disco" else (0, 0, 255)),
             "brightness": int(brightness * 2.55),  # 0-100 → 0-255
             "speed": speed,
             "transition": transition,
             "direction": direction,
             "audio_entity_id": audio_entity_id,
             "effect_per_zone": effect_per_zone,
+            "facets": facets,
             "sequence": sequence,
             "sequence_index": 0,
             "sequence_elapsed": 0.0,
@@ -445,6 +457,8 @@ class LightFXEngine:
                         step_params["direction"] = step.get("direction", ls.current_params.get("direction", "forward"))
                         if "speed" in step:
                             step_params["speed"] = step["speed"]
+                        if "facets" in step:
+                            step_params["facets"] = step["facets"]
                         if "brightness" in step:
                             # brightness in step is 0-100, convert to 0-255
                             step_params["brightness"] = int(step["brightness"] * 2.55)
@@ -533,16 +547,7 @@ class LightFXEngine:
         elif effect == "chase":
             if n == 0:
                 return {}
-            # The loop interval already controls speed. Scaling the tick by
-            # speed here skips positions whenever speed exceeds 25.
-            direction = p.get("direction", "forward")
-            if direction == "reverse":
-                idx = -tick % n
-            elif direction == "bounce" and n > 1:
-                step = tick % (2 * (n - 1))
-                idx = step if step < n else 2 * (n - 1) - step
-            else:
-                idx = tick % n
+            idx = _chase_position(tick, n, p.get("direction", "forward"))
             result = {}
             for i, lp in enumerate(ls.lights):
                 if i == idx:
@@ -555,6 +560,57 @@ class LightFXEngine:
                     result[lp.entity_id] = {
                         "rgb_color": [0, 0, 0],
                         "brightness": 0,
+                        "transition": trans,
+                    }
+            return result
+
+        elif effect == "rainbow_chase":
+            # A moving three-light tail, with a different hue at each position.
+            # Layout order is intentional: users can arrange the chase path.
+            if n == 0:
+                return {}
+            phase = _chase_position(tick, n, p.get("direction", "forward"))
+            result = {}
+            for i, lp in enumerate(ls.lights):
+                distance = (i - phase) % n
+                intensity = (1.0, 0.6, 0.3)[distance] if distance < min(3, n) else 0.08
+                hue = (i / max(n, 3) + t / 100) % 1.0
+                result[lp.entity_id] = {
+                    "rgb_color": self._hsv_to_rgb(hue, 1.0, 1.0),
+                    "brightness": int(brightness * intensity),
+                    "transition": trans,
+                }
+            return result
+
+        elif effect == "disco":
+            # Each horizontal level forms a ring. Rank by x within each ring so
+            # unequal-sized levels share the same angle and rotate together.
+            rings = []
+            for point in sorted(ls.lights, key=lambda lp: (lp.y, lp.x, lp.entity_id)):
+                if not rings or point.y - rings[-1][0].y > 12:
+                    rings.append([])
+                rings[-1].append(point)
+            rotation = t * 0.10
+            facets = max(1, min(8, int(p.get("facets", 3))))
+            result = {}
+            for ring in rings:
+                ring.sort(key=lambda lp: (lp.x, lp.entity_id))
+                for i, lp in enumerate(ring):
+                    angle = 2 * math.pi * i / len(ring) - rotation
+                    reflections = [
+                        ((1 + math.cos(angle - 2 * math.pi * face / facets)) / 2) ** 6
+                        * (1 - 0.55 * face / max(1, facets - 1))
+                        for face in range(facets)
+                    ]
+                    primary = sum(reflections[::2])
+                    secondary = sum(reflections[1::2])
+                    total = primary + secondary
+                    rgb = tuple(round((c1[channel] * primary + c2[channel] * secondary) / total)
+                                for channel in range(3)) if total > 1e-12 else tuple(c1)
+                    intensity = 0.08 + 0.92 * max(reflections)
+                    result[lp.entity_id] = {
+                        "rgb_color": rgb,
+                        "brightness": max(0, min(brightness, round(brightness * intensity))),
                         "transition": trans,
                     }
             return result

@@ -143,3 +143,5 @@ These original images were generated with OpenAI image generation for Scene Ligh
 - Calm Breathe: `lightfx-calm-breathe.jpg`
 - Starlight Sparkle: `lightfx-starlight-sparkle.jpg`
 - Twilight Twinkle: `lightfx-twilight-twinkle.jpg`
+- Disco Ball: `lightfx-disco-ball.jpg`
+- Rainbow Chaser: `lightfx-rainbow-chaser.jpg`

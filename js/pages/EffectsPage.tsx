@@ -10,6 +10,8 @@ export function EffectsPage({hass, onImported, onChanged}: {hass: any, onImporte
     const [light, setLight] = useState("");
     const [effect, setEffect] = useState("fire");
     const [color, setColor] = useState("#ff9d32");
+    const [color2, setColor2] = useState("#ffffff");
+    const [facets, setFacets] = useState(3);
     const [brightness, setBrightness] = useState(70);
     const [speed, setSpeed] = useState(35);
     const [message, setMessage] = useState("");
@@ -63,7 +65,7 @@ export function EffectsPage({hass, onImported, onChanged}: {hass: any, onImporte
             <summary>Profiles and groups</summary>
             <div className={"sp-chips wrap"}>
                 <input className={"sp-input"} placeholder={"Profile name"} value={profileName} onChange={e => setProfileName(e.target.value)}/>
-                <button className={"sp-btn"} disabled={!profileName.trim()} onClick={() => service("create_profile", {name: profileName, config: {effect, color: [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)), brightness, speed}})}>Save current effect as profile</button>
+                <button className={"sp-btn"} disabled={!profileName.trim()} onClick={() => service("create_profile", {name: profileName, config: {effect, color: [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)), ...(effect === "disco" ? {color2: [1, 3, 5].map(i => parseInt(color2.slice(i, i + 2), 16)), facets} : {}), brightness, speed}})}>Save current effect as profile</button>
             </div>
             {Object.entries<any>(data.profiles ?? {}).map(([id, profile]) => <div className={"sp-chips wrap"} key={id}>
                 <span>{profile.name}</span>
@@ -77,7 +79,7 @@ export function EffectsPage({hass, onImported, onChanged}: {hass: any, onImporte
             </div>
             {Object.entries<any>(data.groups ?? {}).map(([id, ids]) => <div className={"sp-chips wrap"} key={id}>
                 <span>{id}: {ids.join(", ")}</span>
-                <button className={"sp-btn"} onClick={() => service("start_layout_group", {group_id: id, effect, color: [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)), brightness, speed})}>Run group</button>
+                <button className={"sp-btn"} onClick={() => service("start_layout_group", {group_id: id, effect, color: [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)), ...(effect === "disco" ? {color2: [1, 3, 5].map(i => parseInt(color2.slice(i, i + 2), 16)), facets} : {}), brightness, speed})}>Run group</button>
                 <button className={"sp-btn"} onClick={() => service("delete_group", {group_id: id})}>Delete group</button>
             </div>)}
         </details>
@@ -98,11 +100,19 @@ export function EffectsPage({hass, onImported, onChanged}: {hass: any, onImporte
                 <button className={"sp-btn"} onClick={() => action("remove_light", {layout_id: layout, entity_id: point.entity_id})}>Remove</button>
             </div>)}
             <div className={"sp-chips wrap"}>
-                <label>Effect <select value={effect} onChange={e => setEffect(e.target.value)}>{data.effects.map((e: string) => <option key={e} value={e}>{e.replace(/_/g, " ")}</option>)}</select></label>
+                <label>Effect <select value={effect} onChange={e => {
+                    setEffect(e.target.value);
+                    if (e.target.value === "disco") {
+                        setColor("#ffffff");
+                        setColor2("#ffffff");
+                    }
+                }}>{data.effects.map((e: string) => <option key={e} value={e}>{e.replace(/_/g, " ")}</option>)}</select></label>
                 <label>Color <input type={"color"} value={color} onChange={e => setColor(e.target.value)}/></label>
+                {effect === "disco" && <label>Second color <input type={"color"} value={color2} onChange={e => setColor2(e.target.value)}/></label>}
+                {effect === "disco" && <label>Reflecting sides <input type={"number"} min={1} max={8} value={facets} onChange={e => setFacets(Number(e.target.value))}/></label>}
                 <label>Brightness <input type={"number"} min={0} max={100} value={brightness} onChange={e => setBrightness(Number(e.target.value))}/></label>
                 <label>Speed <input type={"number"} min={1} max={100} value={speed} onChange={e => setSpeed(Number(e.target.value))}/></label>
-                <button className={"sp-btn primary"} onClick={() => action("start", {layout_id: layout, effect, color: [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)), brightness, speed})}>Start</button>
+                <button className={"sp-btn primary"} onClick={() => action("start", {layout_id: layout, effect, color: [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)), ...(effect === "disco" ? {color2: [1, 3, 5].map(i => parseInt(color2.slice(i, i + 2), 16)), facets} : {}), brightness, speed})}>Start</button>
                 <button className={"sp-btn"} onClick={() => action("stop", {layout_id: layout, restore: true})}>Stop and restore</button>
             </div>
             <p>{data.running[layout]?.running ? `Running: ${data.running[layout].current_effect}` : "Stopped"}</p>

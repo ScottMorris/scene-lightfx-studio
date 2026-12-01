@@ -76,6 +76,7 @@ export const SceneEditor: React.FunctionComponent<{
     const [fxColor, setFxColor] = useState("#ff9d32");
     const [fxColor2, setFxColor2] = useState("#0000ff");
     const [fxDirection, setFxDirection] = useState("forward");
+    const [fxFacets, setFxFacets] = useState(3);
     const [fxTransition, setFxTransition] = useState(0.5);
     const [fxBrightness, setFxBrightness] = useState(70);
     const [fxSpeed, setFxSpeed] = useState(35);
@@ -100,6 +101,7 @@ export const SceneEditor: React.FunctionComponent<{
         setFxColor(hex(value?.color, "#ff9d32"));
         setFxColor2(hex(value?.color2, "#0000ff"));
         setFxDirection(value?.direction ?? "forward");
+        setFxFacets(value?.facets ?? 3);
         setFxTransition(value?.transition ?? 0.5);
         setFxBrightness(value?.brightness ?? 70);
         setFxSpeed(value?.speed ?? 35);
@@ -298,7 +300,7 @@ export const SceneEditor: React.FunctionComponent<{
         const {service, payload} = sceneCall();
         if (fx) {
             payload.name = name.trim() || "Effect preview";
-            payload.lightfx = {effect: fx, ...(fxLayout ? {layout_id: fxLayout} : {}), color: [1, 3, 5].map(i => parseInt(fxColor.slice(i, i + 2), 16)), color2: [1, 3, 5].map(i => parseInt(fxColor2.slice(i, i + 2), 16)), brightness: fxBrightness, speed: fxSpeed, direction: fxDirection, transition: fxTransition};
+            payload.lightfx = {effect: fx, ...(fxLayout ? {layout_id: fxLayout} : {}), color: [1, 3, 5].map(i => parseInt(fxColor.slice(i, i + 2), 16)), color2: [1, 3, 5].map(i => parseInt(fxColor2.slice(i, i + 2), 16)), brightness: fxBrightness, speed: fxSpeed, direction: fxDirection, transition: fxTransition, ...(fx === "disco" ? {facets: fxFacets} : {})};
         }
         hass.callService("scene_lightfx_studio", fx ? "preview_lightfx_scene" : service, payload).catch(err => setError(err?.message ?? String(err)));
     };
@@ -339,7 +341,7 @@ export const SceneEditor: React.FunctionComponent<{
             dynamic: service === "start_dynamic_scene"
         };
         if (fx) {
-            payload.lightfx = {effect: fx, ...(fxLayout ? {layout_id: fxLayout} : {}), color: [1, 3, 5].map(i => parseInt(fxColor.slice(i, i + 2), 16)), color2: [1, 3, 5].map(i => parseInt(fxColor2.slice(i, i + 2), 16)), brightness: fxBrightness, speed: fxSpeed, direction: fxDirection, transition: fxTransition};
+            payload.lightfx = {effect: fx, ...(fxLayout ? {layout_id: fxLayout} : {}), color: [1, 3, 5].map(i => parseInt(fxColor.slice(i, i + 2), 16)), color2: [1, 3, 5].map(i => parseInt(fxColor2.slice(i, i + 2), 16)), brightness: fxBrightness, speed: fxSpeed, direction: fxDirection, transition: fxTransition, ...(fx === "disco" ? {facets: fxFacets} : {})};
         }
         if (skipCycle) {
             payload.skip_cycle = true;  // left out by step_room_scene (3.13)
@@ -522,9 +524,15 @@ export const SceneEditor: React.FunctionComponent<{
                             <TargetField hass={hass} t={t} value={targets} onChange={setTargets}/>
                             <div className={"sp-field"}>
                                 <label className={"sp-field-label"} htmlFor={"scene-lightfx-effect"}>LightFX effect</label>
-                                <select id={"scene-lightfx-effect"} className={"sp-input"} value={fx} onChange={e => setFx(e.target.value)}>
+                                <select id={"scene-lightfx-effect"} className={"sp-input"} value={fx} onChange={e => {
+                                    setFx(e.target.value);
+                                    if (e.target.value === "disco") {
+                                        setFxColor("#ffffff");
+                                        setFxColor2("#ffffff");
+                                    }
+                                }}>
                                     <option value={""}>Scene Studio mode</option>
-                                    {["candle", "fire", "rainbow", "chase", "breathe", "strobe", "theater_chase", "color_cycle", "sparkle", "wave", "twinkle"].map(effect => <option key={effect} value={effect}>{effect.replace(/_/g, " ")}</option>)}
+                                    {["candle", "fire", "rainbow", "chase", "breathe", "strobe", "theater_chase", "rainbow_chase", "disco", "color_cycle", "sparkle", "wave", "twinkle"].map(effect => <option key={effect} value={effect}>{effect.replace(/_/g, " ")}</option>)}
                                 </select>
                                 {fx && <label>Layout <select value={fxLayout} onChange={e => setFxLayout(e.target.value)}>
                                     <option value={""}>Automatic positions</option>
@@ -533,6 +541,7 @@ export const SceneEditor: React.FunctionComponent<{
                                 {fx && <div className={"sp-chips wrap"}>
                                     <label>Color <input type={"color"} value={fxColor} onChange={e => setFxColor(e.target.value)}/></label>
                                     <label>Second color <input type={"color"} value={fxColor2} onChange={e => setFxColor2(e.target.value)}/></label>
+                                    {fx === "disco" && <label>Reflecting sides <input type={"number"} min={1} max={8} value={fxFacets} onChange={e => setFxFacets(Number(e.target.value))}/></label>}
                                     <label>Direction <select value={fxDirection} onChange={e => setFxDirection(e.target.value)}>{["forward", "reverse", "bounce"].map(direction => <option key={direction}>{direction}</option>)}</select></label>
                                     <label>Transition <input type={"number"} min={0.1} max={5} step={0.1} value={fxTransition} onChange={e => setFxTransition(Number(e.target.value))}/></label>
                                     <label>Brightness <input type={"number"} min={0} max={100} value={fxBrightness} onChange={e => setFxBrightness(Number(e.target.value))}/></label>

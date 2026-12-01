@@ -730,6 +730,8 @@ start_effect:
             - "breathe"
             - "strobe"
             - "theater_chase"
+            - "rainbow_chase"
+            - "disco"
             - "fire"
             - "candle"
             - "color_cycle"
@@ -761,6 +763,15 @@ start_effect:
           max: 100
           step: 1
           mode: slider
+    facets:
+      name: Reflecting sides
+      description: Number of rotating disco reflections.
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 8
+          step: 1
     speed:
       name: Speed
       description: Effect speed (1=slow, 100=fast).
@@ -830,6 +841,8 @@ preview_effect:
             - "breathe"
             - "strobe"
             - "theater_chase"
+            - "rainbow_chase"
+            - "disco"
             - "fire"
             - "candle"
             - "color_cycle"
@@ -957,6 +970,8 @@ start_sequence:
             - "breathe"
             - "strobe"
             - "theater_chase"
+            - "rainbow_chase"
+            - "disco"
             - "fire"
             - "candle"
             - "color_cycle"
@@ -1005,6 +1020,8 @@ start_layout_group:
             - "breathe"
             - "strobe"
             - "theater_chase"
+            - "rainbow_chase"
+            - "disco"
             - "fire"
             - "candle"
             - "color_cycle"
@@ -1034,6 +1051,15 @@ start_layout_group:
           max: 100
           step: 1
           mode: slider
+    facets:
+      name: Reflecting sides
+      description: Number of rotating disco reflections.
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 8
+          step: 1
     speed:
       name: Speed
       description: Effect speed (1=slow, 100=fast).

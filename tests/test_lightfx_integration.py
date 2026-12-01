@@ -134,14 +134,126 @@ async def test_effect_preset_uses_matching_layout_positions(hass, monkeypatch, u
     hass.states.async_set("light.fixture", "on", {"entity_id": ["light.a", "light.b"]})
     engine = runtime_data.effects.engine
     engine.create_layout("Fixture")
-    engine.add_light("fixture", "light.a", 12, 24, zone="ceiling")
     engine.add_light("fixture", "light.b", 88, 76, zone="accent")
+    engine.add_light("fixture", "light.a", 12, 24, zone="ceiling")
     preset = next(p for p in userdata.PRESET_DATA["presets"] if p["name"] == "Candlelight")
     await hass.services.async_call("scene_lightfx_studio", "preview_lightfx_scene", {
         "name": preset["name"], "preset_id": preset["id"], "targets": {"entity_id": ["light.fixture"]}, "lightfx": preset["lightfx"]
     }, blocking=True)
     layout = engine.get_layout("scene_preview")
     assert layout.current_effect == "candle"
+    assert [p.entity_id for p in layout.lights] == ["light.b", "light.a"]
     assert {(p.entity_id, p.x, p.y, p.zone) for p in layout.lights} == {
         ("light.a", 12, 24, "ceiling"), ("light.b", 88, 76, "accent")}
     await runtime_data.effects.shutdown()
+
+
+def test_rainbow_chase_moves_colored_trail_and_reverses():
+    effects = Effects(MagicMock())
+    engine = effects.engine
+    lid = engine.create_layout("Chase")
+    for i in range(8):
+        engine.add_light(lid, f"light.bulb_{i}", i * 10, 50)
+    layout = engine.get_layout(lid)
+    layout.current_params = {"brightness": 200, "speed": 25, "transition": 0.2, "color": (255, 0, 0), "color2": (0, 0, 255)}
+    first = engine._compute_frame("rainbow_chase", layout, 0)
+    forward = engine._compute_frame("rainbow_chase", layout, 1)
+    assert first["light.bulb_0"]["brightness"] == 200
+    assert forward["light.bulb_1"]["brightness"] == 200
+    assert len({tuple(first[f"light.bulb_{i}"]["rgb_color"]) for i in range(3)}) == 3
+    assert first["light.bulb_4"]["brightness"] < first["light.bulb_2"]["brightness"]
+    layout.current_params["direction"] = "reverse"
+    reverse = engine._compute_frame("rainbow_chase", layout, 1)
+    assert reverse["light.bulb_7"]["brightness"] == 200
+
+
+def test_disco_rotates_two_levels_together_with_white_by_default():
+    effects = Effects(MagicMock())
+    engine = effects.engine
+    lid = engine.create_layout("Chandelier")
+    for i in range(5):
+        engine.add_light(lid, f"light.upper_{i}", i * 25, 20)
+    for i in range(3):
+        engine.add_light(lid, f"light.lower_{i}", 25 + i * 25, 80)
+    layout = engine.get_layout(lid)
+    first = engine.compute_frame_one(lid, "disco", {"brightness": 200, "speed": 25})
+    assert all(tuple(light["rgb_color"]) == (255, 255, 255) for light in first.values())
+    assert first["light.upper_0"]["brightness"] == first["light.lower_0"]["brightness"] == 200
+    assert all(0 <= light["brightness"] <= 200 for light in first.values())
+    assert sum(light["brightness"] > 80 for light in first.values()) > 2
+
+    layout.current_params = {"brightness": 200, "speed": 25, "transition": 0.5,
+                             "color": (255, 0, 0), "color2": (0, 0, 255), "facets": 1}
+    forward = engine._compute_frame("disco", layout, 4)
+    assert forward["light.upper_0"]["brightness"] == forward["light.lower_0"]["brightness"]
+    assert forward["light.upper_1"]["brightness"] > forward["light.upper_4"]["brightness"]
+    layout.current_params["facets"] = 3
+    multiple = engine._compute_frame("disco", layout, 4)
+    assert multiple != forward
+    assert len({tuple(light["rgb_color"]) for light in multiple.values()}) > 1
+    layout.current_params["facets"] = 1
+    layout.current_params["direction"] = "reverse"
+    reverse = engine._compute_frame("disco", layout, 4)
+    assert reverse["light.upper_4"]["brightness"] > reverse["light.upper_1"]["brightness"]
+    layout.current_params["direction"] = "forward"
+    layout.current_params["speed"] = 50
+    faster = engine._compute_frame("disco", layout, 4)
+    assert faster != forward
+
+
+async def test_disco_service_defaults_to_white(hass, monkeypatch, userdata):
+    await setup(hass, monkeypatch)
+    hass.states.async_set("light.a", "on", {"brightness": 100, "supported_color_modes": ["rgb"], "color_mode": "rgb"})
+    await hass.services.async_call("scene_lightfx_studio", "create_layout", {"name": "Disco"}, blocking=True)
+    await hass.services.async_call("scene_lightfx_studio", "add_light", {"layout_id": "disco", "entity_id": "light.a", "x": 50, "y": 50}, blocking=True)
+    await hass.services.async_call("scene_lightfx_studio", "start_effect", {"layout_id": "disco", "effect": "disco"}, blocking=True)
+    params = runtime(hass).effects.engine.get_layout("disco").current_params
+    assert params["color"] == params["color2"] == (255, 255, 255)
+    await runtime(hass).effects.shutdown()
+
+
+async def test_enhanced_effects_are_available_to_services_and_scenes(hass, monkeypatch, userdata):
+    await setup(hass, monkeypatch)
+    hass.states.async_set("light.a", "on", {"brightness": 100, "supported_color_modes": ["rgb"], "color_mode": "rgb"})
+    for effect in ("disco", "rainbow_chase"):
+        result = await hass.services.async_call("scene_lightfx_studio", "save_scene", {
+            "name": effect, "preset_id": "p", "targets": {"entity_id": ["light.a"]}, "lightfx": {"effect": effect}
+        }, blocking=True, return_response=True)
+        await hass.services.async_call("scene_lightfx_studio", "activate_saved_scene", {"id": result["scene"]["id"]}, blocking=True)
+        assert runtime(hass).effects.engine.get_layout(f"scene_{result['scene']['id']}").current_effect == effect
+    await runtime(hass).effects.shutdown()
+
+
+@pytest.mark.parametrize("speed", [10, 25, 50, 75, 100])
+@pytest.mark.parametrize("direction,expected", [
+    ("forward", [0, 1, 2, 3, 4, 0, 1]),
+    ("reverse", [0, 4, 3, 2, 1, 0, 4]),
+    ("bounce", [0, 1, 2, 3, 4, 3, 2]),
+])
+def test_rainbow_chase_visits_each_light_at_every_speed(speed, direction, expected):
+    engine = Effects(MagicMock()).engine
+    lid = engine.create_layout("Rainbow")
+    for i in range(5):
+        engine.add_light(lid, f"light.lamp_{i}", i * 20, 50)
+    layout = engine.get_layout(lid)
+    layout.current_params = {"brightness": 100, "speed": speed, "transition": 0,
+                             "color": (255, 0, 0), "color2": (0, 0, 0), "direction": direction}
+    actual = []
+    for tick in range(len(expected)):
+        frame = engine._compute_frame("rainbow_chase", layout, tick)
+        actual.append(int(max(frame, key=lambda entity: frame[entity]["brightness"]).rsplit("_", 1)[1]))
+    assert actual == expected
+
+
+async def test_disco_sides_persist_and_start_from_saved_scene(hass, monkeypatch, userdata):
+    await setup(hass, monkeypatch)
+    hass.states.async_set("light.a", "on", {"brightness": 100, "supported_color_modes": ["rgb"], "color_mode": "rgb"})
+    result = await hass.services.async_call("scene_lightfx_studio", "save_scene", {
+        "name": "Many sides", "preset_id": "p", "targets": {"entity_id": ["light.a"]},
+        "lightfx": {"effect": "disco", "facets": 5}
+    }, blocking=True, return_response=True)
+    assert result["scene"]["lightfx"]["facets"] == 5
+    scene_id = result["scene"]["id"]
+    await hass.services.async_call("scene_lightfx_studio", "activate_saved_scene", {"id": scene_id}, blocking=True)
+    assert runtime(hass).effects.engine.get_layout(f"scene_{scene_id}").current_params["facets"] == 5
+    await runtime(hass).effects.shutdown()

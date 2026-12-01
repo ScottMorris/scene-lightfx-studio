@@ -10,9 +10,9 @@ import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
+from .fx_const import EFFECTS
 from .lightfx_engine import LightFXEngine
 
-EFFECTS = ("rainbow", "chase", "breathe", "strobe", "theater_chase", "fire", "candle", "color_cycle", "sparkle", "wave", "twinkle")
 
 
 class Effects:
@@ -69,10 +69,13 @@ class Effects:
         if self.engine.get_layout(lid):
             self.engine.remove_layout(lid)
         self.engine.create_layout(lid)
-        for i, entity_id in enumerate(sorted(lights)):
+        light_ids = set(lights)
+        ordered = [p.entity_id for p in reference.lights if p.entity_id in light_ids] if reference else []
+        ordered.extend(sorted(light_ids - set(ordered)))
+        for i, entity_id in enumerate(ordered):
             point = positions.get(entity_id)
             self.engine.add_light(lid, entity_id, point.x if point else i * 100 / max(1, len(lights) - 1), point.y if point else 50, point.z if point else 0, point.zone if point else "other")
-        options = {k: config[k] for k in ("color", "color2", "brightness", "speed", "transition", "direction", "audio_entity_id", "effect_per_zone", "sequence") if k in config}
+        options = {k: config[k] for k in ("color", "color2", "brightness", "speed", "transition", "direction", "audio_entity_id", "effect_per_zone", "sequence", "facets") if k in config}
         self.engine.start_effect(lid, config.get("effect", "fire"), **options)
         self.engine.get_layout(lid).previous_states.update(previous)
 
@@ -125,11 +128,13 @@ def register_api(hass):
                 layout = engine.get_layout(lid)
                 if layout is None or not layout.lights or data.get("effect") not in EFFECTS:
                     raise ValueError("Choose a valid layout with lights and an effect")
-                options = {k: data[k] for k in ("color", "color2", "brightness", "speed", "transition", "direction", "audio_entity_id", "effect_per_zone", "sequence") if k in data}
+                options = {k: data[k] for k in ("color", "color2", "brightness", "speed", "transition", "direction", "audio_entity_id", "effect_per_zone", "sequence", "facets") if k in data}
                 if "brightness" in options:
                     options["brightness"] = vol.All(vol.Coerce(int), vol.Range(min=0, max=100))(options["brightness"])
                 if "speed" in options:
                     options["speed"] = vol.All(vol.Coerce(int), vol.Range(min=1, max=100))(options["speed"])
+                if "facets" in options:
+                    options["facets"] = vol.All(vol.Coerce(int), vol.Range(min=1, max=8))(options["facets"])
                 for key in ("color", "color2"):
                     if key in options:
                         options[key] = vol.All([vol.All(vol.Coerce(int), vol.Range(min=0, max=255))], vol.Length(min=3, max=3))(options[key])

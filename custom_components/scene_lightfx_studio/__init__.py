@@ -161,6 +161,7 @@ SAVE_SCENE_SCHEMA = vol.Schema({
         vol.Optional("transition"): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=5)),
         vol.Optional("direction"): vol.In(("forward", "reverse", "bounce")),
         vol.Optional("audio_entity_id"): cv.entity_id,
+        vol.Optional("facets"): vol.All(vol.Coerce(int), vol.Range(min=1, max=8)),
     }),
     vol.Optional("music"): MUSIC_SCHEMA,
     vol.Optional("daytime"): DAYTIME_SCHEMA,

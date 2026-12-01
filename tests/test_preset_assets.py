@@ -41,7 +41,7 @@ def test_presets_have_valid_colors():
 
 
 def test_dynamic_effect_presets_are_valid():
-    effects = {"candle", "fire", "rainbow", "wave", "breathe", "sparkle", "twinkle"}
+    effects = {"candle", "fire", "rainbow", "wave", "breathe", "sparkle", "twinkle", "disco", "rainbow_chase"}
     presets = [p for p in DATA["presets"] if p.get("lightfx")]
     assert {p["lightfx"]["effect"] for p in presets} == effects
     assert all(p["categoryId"] == "fe5d3b79-67fb-4a9e-9019-4a2f751db551" for p in presets)

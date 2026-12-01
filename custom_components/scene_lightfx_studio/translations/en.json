@@ -491,6 +491,10 @@
                 "effect_per_zone": {
                     "name": "Zone Effects",
                     "description": "Map zone -> effect for per-zone dispatch."
+                },
+                "facets": {
+                    "name": "Reflecting sides",
+                    "description": "Number of rotating disco reflections, from one to eight."
                 }
             }
         },
@@ -641,6 +645,10 @@
                 "direction": {
                     "name": "Direction",
                     "description": "Effect direction."
+                },
+                "facets": {
+                    "name": "Reflecting sides",
+                    "description": "Number of rotating disco reflections, from one to eight."
                 }
             }
         },

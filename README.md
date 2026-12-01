@@ -11,11 +11,20 @@ Scene LightFX Studio is a Home Assistant custom integration that combines the Sc
 ## Features
 
 - Scene Studio's room-based scenes, presets, editor, dashboard room card, dynamic scenes, music scenes, and time-of-day scenes.
-- Seven ready-to-run presets in the **Dynamic Effects** category, including candlelight, firelight, rainbow, wave, breathe, sparkle, and twinkle.
-- LightFX layouts with positioned lights and zones, plus rainbow, chase, breathe, strobe, theater chase, fire, candle, color cycle, sparkle, wave and twinkle.
+- Nine ready-to-run presets in the **Dynamic Effects** category, including candlelight, firelight, rainbow, wave, breathe, sparkle, twinkle, disco, and rainbow chase.
+- LightFX layouts with positioned lights and zones, plus rainbow, chase, breathe, strobe, theater chase, rainbow chase, disco, fire, candle, color cycle, sparkle, wave and twinkle.
+- Disco Ball rotates synchronized reflections across fixture levels, in white by default or with one or two chosen colors; speed controls rotation and reflecting sides controls the number of reflections.
 - A saved scene can run an effect on its targets with automatic positions or positions from a layout. The Effects tab can create and run layouts.
 - Home Assistant actions for LightFX layouts, profiles, groups, sequences, preview, and starting and stopping effects. Effect events use the `scene_lightfx_studio` prefix.
 - An administrator can use **Effects → Import from original integrations** to copy saved Scene Studio scenes and custom files, and HA LightFX layouts, profiles and groups. Existing data is left intact and conflicts are reported. If a custom presets file already exists in this integration, the imported file is skipped rather than merged. Scene entities created by the import have new entity IDs; existing automations are not rewritten.
+
+## Try Disco Ball
+
+1. In **Presets**, select a light or light group and choose **Dynamic Effects → Disco Ball**. The effect starts with three white reflections.
+2. Choose **Save as scene** to adjust and keep its speed, one or two colors, direction, and **Reflecting sides** (1–8). You can also run and save an effect profile from the **Effects** tab.
+3. For a fixture with multiple levels, arrange its bulbs left to right by X in a LightFX layout and give each level a distinct Y position. Select that layout in the scene editor. When the selected lights exactly match a layout, its positions are used automatically.
+
+Rainbow Chaser follows the order of the lights in the layout. The [Virtual Light Lab](dev/bulb_emulator/README.md) can help visualize both effects in a local test instance.
 
 ## Install
 

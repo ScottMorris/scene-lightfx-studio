@@ -99,4 +99,6 @@ The editor works on its own copy of the scene; the *Presets* tab is not changed 
 
 ## Dynamic effect presets
 
-The **Dynamic Effects** category contains ready-to-run LightFX presets. Choose the target lights or a light group, then tap a preset to start its continuous effect. Use **Save as scene** to keep the selected effect settings, or change them in the scene editor. When the target lights match a saved LightFX layout, the effect uses that layout's positions automatically.
+The **Dynamic Effects** category contains ready-to-run LightFX presets, including Disco Ball and Rainbow Chaser. Choose a light or light group, then tap a preset to start it. Use **Save as scene** to keep the selected settings or adjust them in the scene editor.
+
+Disco Ball rotates coordinated white reflections across fixture levels. Choose one or two colors and set **Reflecting sides** from 1 to 8 in the scene editor or Effects tab. Arrange each level's bulbs left to right by X and give the levels distinct Y positions in the layout. Rainbow Chaser follows the layout's light order. When the selected lights exactly match a saved layout, its positions are used automatically.

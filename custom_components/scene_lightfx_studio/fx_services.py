@@ -171,7 +171,7 @@ def _register_services(hass: HomeAssistant, engine: LightFXEngine) -> None:
         previous = _release(hass, ls)
         engine.start_effect(lid, effect, color, color2, brightness, speed, transition,
                             direction=direction, audio_entity_id=audio_entity_id,
-                            effect_per_zone=effect_per_zone)
+                            effect_per_zone=effect_per_zone, facets=call.data.get("facets", 3))
         ls.previous_states.update(previous)
 
     hass.services.async_register(
@@ -195,6 +195,7 @@ def _register_services(hass: HomeAssistant, engine: LightFXEngine) -> None:
             ),
             vol.Optional("audio_entity_id"): cv.entity_id,
             vol.Optional("effect_per_zone"): dict,
+            vol.Optional("facets"): vol.All(vol.Coerce(int), vol.Range(1, 8)),
         }),
     )
 
@@ -286,6 +287,7 @@ def _register_services(hass: HomeAssistant, engine: LightFXEngine) -> None:
                 vol.Optional("brightness"): vol.All(vol.Coerce(int), vol.Range(0, 100)),
                 vol.Optional("speed"): vol.All(vol.Coerce(int), vol.Range(1, 100)),
                 vol.Optional("direction"): vol.In(["forward", "reverse", "bounce"]),
+                vol.Optional("facets"): vol.All(vol.Coerce(int), vol.Range(1, 8)),
             }]),
         }),
     )
@@ -311,7 +313,7 @@ def _register_services(hass: HomeAssistant, engine: LightFXEngine) -> None:
                 previous = _release(hass, engine.get_layout(lid))
                 engine.start_effect(lid, effect=effect, color=color, color2=color2,
                                     brightness=brightness, speed=speed,
-                                    transition=transition, direction=direction)
+                                    transition=transition, direction=direction, facets=call.data.get("facets", 3))
             except ValueError:
                 _LOGGER.warning(
                     "Skipping missing layout '%s' in layout group '%s'", lid, group_id
@@ -327,6 +329,7 @@ def _register_services(hass: HomeAssistant, engine: LightFXEngine) -> None:
             vol.Optional("speed", default=DEFAULT_SPEED): vol.All(vol.Coerce(int), vol.Range(1, 100)),
             vol.Optional("transition", default=DEFAULT_TRANSITION): vol.All(vol.Coerce(float), vol.Range(0.1, 5.0)),
             vol.Optional("direction", default="forward"): vol.In(["forward", "reverse", "bounce"]),
+            vol.Optional("facets"): vol.All(vol.Coerce(int), vol.Range(1, 8)),
         }),
     )
 

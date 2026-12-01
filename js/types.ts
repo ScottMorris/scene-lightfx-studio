@@ -19,7 +19,7 @@ export type Preset = {
     user_hidden?: boolean, // hidden by the user in the panel (can be shown again)
     generated?: boolean, // picture made from the colors
     replacedBy?: string,
-    lightfx?: {effect: string, color?: Array<number>, color2?: Array<number>, brightness?: number, speed?: number, direction?: string, transition?: number, layout_id?: string},
+    lightfx?: {effect: string, color?: Array<number>, color2?: Array<number>, brightness?: number, speed?: number, direction?: string, transition?: number, layout_id?: string, facets?: number},
     music?: boolean,
     daytime?: boolean
 }

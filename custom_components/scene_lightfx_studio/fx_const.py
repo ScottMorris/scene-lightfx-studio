@@ -18,6 +18,8 @@ EFFECTS = [
     "breathe",
     "strobe",
     "theater_chase",
+    "rainbow_chase",
+    "disco",
     "fire",
     "candle",
     "color_cycle",

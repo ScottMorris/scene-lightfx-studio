@@ -99,6 +99,67 @@
   ],
   "presets": [
     {
+      "id": "fb95031d-39d7-49e0-a4b2-7abe1a100008",
+      "categoryId": "fe5d3b79-67fb-4a9e-9019-4a2f751db551",
+      "name": "Disco Ball",
+      "img": "lightfx-disco-ball.jpg",
+      "bri": 191,
+      "lights": [
+        {
+          "x": 0.45,
+          "y": 0.4
+        }
+      ],
+      "lightfx": {
+        "effect": "disco",
+        "color": [
+          255,
+          255,
+          255
+        ],
+        "color2": [
+          255,
+          255,
+          255
+        ],
+        "brightness": 75,
+        "speed": 25,
+        "direction": "forward",
+        "transition": 0.5,
+        "facets": 3
+      }
+    },
+    {
+      "id": "fb95031d-39d7-49e0-a4b2-7abe1a100009",
+      "categoryId": "fe5d3b79-67fb-4a9e-9019-4a2f751db551",
+      "name": "Rainbow Chaser",
+      "img": "lightfx-rainbow-chaser.jpg",
+      "bri": 191,
+      "lights": [
+        {
+          "x": 0.45,
+          "y": 0.4
+        }
+      ],
+      "lightfx": {
+        "effect": "rainbow_chase",
+        "color": [
+          255,
+          50,
+          130
+        ],
+        "color2": [
+          40,
+          120,
+          255
+        ],
+        "brightness": 75,
+        "speed": 30,
+        "direction": "forward",
+        "transition": 0.2
+      }
+    },
+    {
       "id": "fb95031d-39d7-49e0-a4b2-7abe1a100001",
       "categoryId": "fe5d3b79-67fb-4a9e-9019-4a2f751db551",
       "name": "Candlelight",
