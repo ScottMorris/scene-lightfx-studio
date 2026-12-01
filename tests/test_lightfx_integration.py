@@ -13,6 +13,31 @@ def auto_enable_custom_integrations(enable_custom_integrations):
     yield
 
 
+@pytest.mark.parametrize("speed", [10, 25, 50, 75, 100])
+@pytest.mark.parametrize("direction,expected", [
+    ("forward", [0, 1, 2, 3, 4, 0, 1, 2, 3]),
+    ("reverse", [0, 4, 3, 2, 1, 0, 4, 3, 2]),
+    ("bounce", [0, 1, 2, 3, 4, 3, 2, 1, 0]),
+])
+def test_chase_visits_each_light_in_order(speed, direction, expected):
+    engine = Effects(MagicMock()).engine
+    lid = engine.create_layout("Room")
+    for i in range(5):
+        engine.add_light(lid, f"light.lamp_{i}", i * 20, 50)
+    layout = engine.get_layout(lid)
+    layout.current_params = {
+        "brightness": 100, "speed": speed, "transition": 0,
+        "color": (255, 0, 0), "color2": (0, 0, 0), "direction": direction,
+    }
+    actual = []
+    for tick in range(len(expected)):
+        frame = engine._compute_frame("chase", layout, tick)
+        lit = [entity for entity, state in frame.items() if state["brightness"] > 0]
+        assert len(lit) == 1
+        actual.append(int(lit[0].rsplit("_", 1)[1]))
+    assert actual == expected
+
+
 def test_candle_frame_and_partial_release_preserve_layout():
     effects = Effects(MagicMock())
     engine = effects.engine

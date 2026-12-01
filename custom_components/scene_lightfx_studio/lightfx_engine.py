@@ -533,7 +533,16 @@ class LightFXEngine:
         elif effect == "chase":
             if n == 0:
                 return {}
-            idx = int(t) % n
+            # The loop interval already controls speed. Scaling the tick by
+            # speed here skips positions whenever speed exceeds 25.
+            direction = p.get("direction", "forward")
+            if direction == "reverse":
+                idx = -tick % n
+            elif direction == "bounce" and n > 1:
+                step = tick % (2 * (n - 1))
+                idx = step if step < n else 2 * (n - 1) - step
+            else:
+                idx = tick % n
             result = {}
             for i, lp in enumerate(ls.lights):
                 if i == idx:
