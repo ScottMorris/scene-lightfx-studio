@@ -1,10 +1,10 @@
+# Scene LightFX Studio
+
 <p align="center">
   <img src="assets/hero.svg" alt="Scene LightFX Studio — create scenes and bring lights to life" width="100%">
 </p>
 
 [![CI](https://github.com/ScottMorris/scene-lightfx-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/ScottMorris/scene-lightfx-studio/actions/workflows/ci.yml)
-
-# Scene LightFX Studio
 
 Scene LightFX Studio is a Home Assistant custom integration that combines the Scene Studio panel and scene features with the HA LightFX effect engine. It runs under its own `scene_lightfx_studio` domain and can be installed alongside either original integration.
 
