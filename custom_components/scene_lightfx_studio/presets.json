@@ -370,6 +370,36 @@
       }
     },
     {
+      "id": "bd1aa34d-824e-4f26-b706-2f5961251c73",
+      "categoryId": "fe5d3b79-67fb-4a9e-9019-4a2f751db551",
+      "name": "Christmas Twinkle",
+      "img": "85b8bc42-c564-4661-b058-f4e5792a6a6c.jpeg",
+      "bri": 178,
+      "lights": [
+        {
+          "x": 0.45,
+          "y": 0.4
+        }
+      ],
+      "lightfx": {
+        "effect": "twinkle",
+        "color": [
+          212,
+          20,
+          30
+        ],
+        "color2": [
+          8,
+          122,
+          50
+        ],
+        "brightness": 70,
+        "speed": 30,
+        "direction": "forward",
+        "transition": 1.0
+      }
+    },
+    {
       "id": "e03267e7-9914-4f47-97fe-63c0bd317fe7",
       "categoryId": "aa328226-a847-4365-96f4-7d29fe4388bb",
       "name": "Rest",
